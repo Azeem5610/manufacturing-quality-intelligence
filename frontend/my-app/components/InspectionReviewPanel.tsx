@@ -85,8 +85,13 @@ export function InspectionReviewPanel({
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               Inspection ID
             </div>
-            <div className="font-mono text-sm font-semibold tabular-nums text-[var(--brand-primary)]">
-              {formatInspectionCode(inspection.id)}
+            <div className="flex items-center gap-2 font-mono text-sm font-semibold tabular-nums text-[var(--brand-primary)]">
+              <span>{formatInspectionCode(inspection.id)}</span>
+              {inspection.is_sample && (
+                <span className="rounded border border-[var(--border-hairline)] bg-[var(--header-bg)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--ink-muted)]">
+                  Sample Data
+                </span>
+              )}
             </div>
           </div>
 

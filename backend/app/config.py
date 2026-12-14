@@ -50,3 +50,4 @@ LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
 
 DEFAULT_REPORT_DAYS = int(os.getenv("DEFAULT_REPORT_DAYS", "7"))
 REPEAT_DEFECT_MIN_COUNT = int(os.getenv("REPEAT_DEFECT_MIN_COUNT", "2"))
+AUTO_SEED_SAMPLE_DATA = os.getenv("AUTO_SEED_SAMPLE_DATA", "false").lower() == "true"

@@ -240,7 +240,14 @@ export default function OverviewPage() {
                     className="cursor-pointer transition-colors hover:bg-[var(--canvas)]/60"
                   >
                     <td className="px-5 py-3 font-mono text-xs font-medium tabular-nums text-[var(--brand-primary)]">
-                      {formatInspectionCode(row.id)}
+                      <span className="inline-flex items-center gap-2">
+                        <span>{formatInspectionCode(row.id)}</span>
+                        {row.is_sample && (
+                          <span className="rounded border border-[var(--border-hairline)] bg-[var(--header-bg)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--ink-muted)]">
+                            Sample
+                          </span>
+                        )}
+                      </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
                       {formatTimestamp(row.created_at)}

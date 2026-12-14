@@ -297,10 +297,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="hidden items-center gap-2.5 border-l border-[var(--border-hairline)] pl-3 sm:flex">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sidebar-bg)] font-mono text-xs font-semibold text-white">
-                  MR
+                  MA
                 </span>
                 <span className="text-sm font-medium text-[var(--ink-primary)]">
-                  M. Rafay
+                  M. AZEEM
                 </span>
               </div>
             </div>

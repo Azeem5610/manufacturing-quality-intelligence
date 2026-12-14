@@ -19,6 +19,7 @@ export interface Inspection {
   defect_count: number;
   suggestion: DecisionType;
   final_decision: DecisionType | null;
+  is_sample: boolean;
   created_at: string;
   reviewed_at: string | null;
 }

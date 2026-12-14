@@ -6,12 +6,13 @@ from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.config import CORS_ORIGINS, MODEL_PATH
-from app.database import get_db, init_db
+from app.config import AUTO_SEED_SAMPLE_DATA, CORS_ORIGINS, MODEL_PATH
+from app.database import SessionLocal, get_db, init_db
 from app.routes.inspections import router as inspections_router
 from app.routes.reports import router as reports_router
 from app.services.detection_service import DetectionService
 from app.services.image_storage import ensure_upload_directories, resolve_safe_upload_file
+from app.services.seed_service import seed_sample_inspections
 
 
 @asynccontextmanager
@@ -22,6 +23,10 @@ async def lifespan(app: FastAPI):
     detection_service = DetectionService(model_path=MODEL_PATH)
     detection_service.load()
     app.state.detection_service = detection_service
+
+    if AUTO_SEED_SAMPLE_DATA:
+        with SessionLocal() as db:
+            seed_sample_inspections(db=db, detection_service=detection_service, only_if_empty=True)
 
     yield
 

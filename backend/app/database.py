@@ -42,6 +42,7 @@ def init_db(target_engine: Engine = engine) -> None:
     existing_columns = {col["name"] for col in inspector.get_columns("inspections")}
     migrations = {
         "annotated_image_path": "ALTER TABLE inspections ADD COLUMN annotated_image_path VARCHAR",
+        "is_sample": "ALTER TABLE inspections ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT FALSE",
         "reviewed_at": (
             "ALTER TABLE inspections ADD COLUMN reviewed_at TIMESTAMP WITH TIME ZONE"
             if target_engine.dialect.name == "postgresql"

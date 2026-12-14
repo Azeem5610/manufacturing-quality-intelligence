@@ -23,6 +23,7 @@ class InspectionResponse(BaseModel):
     defects: List[DefectDetection]
     suggestion: str
     final_decision: Optional[str] = None
+    is_sample: bool = False
     created_at: datetime
     reviewed_at: Optional[datetime] = None
 

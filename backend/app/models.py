@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Integer, JSON, String
+from sqlalchemy import Boolean, Column, DateTime, Integer, JSON, String, text
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -14,5 +14,6 @@ class Inspection(Base):
     defects = Column(JSON, nullable=False, default=list)
     suggestion = Column(String, nullable=False, index=True)
     final_decision = Column(String, nullable=True, index=True)
+    is_sample = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
