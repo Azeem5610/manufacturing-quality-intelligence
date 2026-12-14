@@ -72,8 +72,8 @@ export function BoundingBoxViewer({
       </div>
 
       {/* Optical stage */}
-      <div className="relative flex min-h-[320px] items-center justify-center bg-[#14171C] p-4">
-        <div className="relative inline-block max-h-[460px] max-w-full">
+      <div className="relative flex min-h-[340px] items-center justify-center bg-[#14171C] p-5">
+        <div className="relative inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={activeSrc}
@@ -84,7 +84,7 @@ export function BoundingBoxViewer({
                 setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
               }
             }}
-            className="block max-h-[440px] w-auto max-w-full rounded-[2px] object-contain"
+            className="block h-[340px] w-auto max-w-full rounded-[2px] object-contain sm:h-[380px]"
           />
 
           {mode === "overlay" && naturalSize && defects.length > 0 && (
@@ -94,62 +94,75 @@ export function BoundingBoxViewer({
               className="absolute inset-0 h-full w-full"
               aria-label="Detected defect bounding boxes"
             >
-              {defects.map((det, idx) => {
-                const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = det.box;
-                const w = Math.max(0, x2 - x1);
-                const h = Math.max(0, y2 - y1);
-                const color = getDefectColor(det.defect);
-                const isActive = highlightedIndex === idx;
-                const isDimmed =
-                  highlightedIndex !== null && highlightedIndex !== idx;
-                const strokeW = Math.max(1.5, naturalSize.w / 160);
-                const fontSize = Math.max(9, Math.round(naturalSize.w / 24));
-                const labelText = `${formatDefectLabel(det.defect)} ${(
-                  det.confidence * 100
-                ).toFixed(0)}%`;
-                const labelW = labelText.length * (fontSize * 0.56) + 8;
-                const labelH = fontSize + 6;
-                const labelY = y1 >= labelH + 2 ? y1 - labelH : y1 + 2;
+              {(() => {
+                const placedLabels: Array<{ x: number; y: number; w: number; h: number }> = [];
+                return defects.map((det, idx) => {
+                  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = det.box;
+                  const w = Math.max(0, x2 - x1);
+                  const h = Math.max(0, y2 - y1);
+                  const color = getDefectColor(det.defect);
+                  const isActive = highlightedIndex === idx;
+                  const isDimmed =
+                    highlightedIndex !== null && highlightedIndex !== idx;
+                  const strokeW = Math.max(1.2, naturalSize.w / 180);
+                  const fontSize = Math.max(7.5, Math.round(naturalSize.w / 26));
+                  const labelText = `${formatDefectLabel(det.defect)} ${(
+                    det.confidence * 100
+                  ).toFixed(0)}%`;
+                  const labelW = labelText.length * (fontSize * 0.54) + 6;
+                  const labelH = fontSize + 4;
+                  const labelX = Math.max(0, Math.min(x1, naturalSize.w - labelW));
+                  let labelY = y1 >= labelH + 2 ? y1 - labelH : y1 + 2;
 
-                return (
-                  <g
-                    key={`${det.defect}-${idx}`}
-                    opacity={isDimmed ? 0.35 : 1}
-                    className="cursor-pointer"
-                    onMouseEnter={() => onHighlightIndex(idx)}
-                    onMouseLeave={() => onHighlightIndex(null)}
-                  >
-                    <rect
-                      x={x1}
-                      y={y1}
-                      width={w}
-                      height={h}
-                      fill={isActive ? color : "transparent"}
-                      fillOpacity={isActive ? 0.18 : 0}
-                      stroke={color}
-                      strokeWidth={isActive ? strokeW * 1.8 : strokeW}
-                    />
-                    <rect
-                      x={x1}
-                      y={labelY}
-                      width={labelW}
-                      height={labelH}
-                      fill={color}
-                      rx={1.5}
-                    />
-                    <text
-                      x={x1 + 4}
-                      y={labelY + fontSize}
-                      fill="#FFFFFF"
-                      fontSize={fontSize}
-                      fontWeight="600"
-                      fontFamily="monospace"
+                  for (const prev of placedLabels) {
+                    const overlapX = labelX < prev.x + prev.w && labelX + labelW > prev.x;
+                    const overlapY = labelY < prev.y + prev.h && labelY + labelH > prev.y;
+                    if (overlapX && overlapY) {
+                      labelY = Math.min(naturalSize.h - labelH, prev.y + prev.h + 2);
+                    }
+                  }
+                  placedLabels.push({ x: labelX, y: labelY, w: labelW, h: labelH });
+
+                  return (
+                    <g
+                      key={`${det.defect}-${idx}`}
+                      opacity={isDimmed ? 0.35 : 1}
+                      className="cursor-pointer"
+                      onMouseEnter={() => onHighlightIndex(idx)}
+                      onMouseLeave={() => onHighlightIndex(null)}
                     >
-                      {labelText}
-                    </text>
-                  </g>
-                );
-              })}
+                      <rect
+                        x={x1}
+                        y={y1}
+                        width={w}
+                        height={h}
+                        fill={isActive ? color : "transparent"}
+                        fillOpacity={isActive ? 0.18 : 0}
+                        stroke={color}
+                        strokeWidth={isActive ? strokeW * 1.8 : strokeW}
+                      />
+                      <rect
+                        x={labelX}
+                        y={labelY}
+                        width={labelW}
+                        height={labelH}
+                        fill={color}
+                        rx={1.5}
+                      />
+                      <text
+                        x={labelX + 3}
+                        y={labelY + fontSize}
+                        fill="#FFFFFF"
+                        fontSize={fontSize}
+                        fontWeight="600"
+                        fontFamily="monospace"
+                      >
+                        {labelText}
+                      </text>
+                    </g>
+                  );
+                });
+              })()}
             </svg>
           )}
         </div>

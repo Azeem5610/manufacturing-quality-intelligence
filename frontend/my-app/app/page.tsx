@@ -143,7 +143,7 @@ export default function OverviewPage() {
         <KpiCard
           label="Review"
           value={reviewCount}
-          sublabel={`${pendingCount} awaiting sign-off`}
+          sublabel={`${pendingCount} pending`}
           accentColor="#D98A2B"
           iconColor="#D98A2B"
           icon={<WarningSolidIcon className="h-7 w-7" />}
