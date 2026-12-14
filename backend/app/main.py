@@ -1,0 +1,84 @@
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.config import CORS_ORIGINS, MODEL_PATH
+from app.database import get_db, init_db
+from app.routes.inspections import router as inspections_router
+from app.routes.reports import router as reports_router
+from app.services.detection_service import DetectionService
+from app.services.image_storage import ensure_upload_directories, resolve_safe_upload_file
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    ensure_upload_directories()
+
+    detection_service = DetectionService(model_path=MODEL_PATH)
+    detection_service.load()
+    app.state.detection_service = detection_service
+
+    yield
+
+
+app = FastAPI(
+    title="Manufacturing Quality Intelligence Platform",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(inspections_router)
+app.include_router(reports_router)
+
+
+@app.get("/", tags=["System"])
+def home():
+    return {
+        "message": "Quality Intelligence API",
+        "status": "running",
+        "version": app.version,
+    }
+
+
+@app.get("/health", tags=["System"])
+def health_check(request: Request, db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed.",
+        ) from exc
+
+    service: DetectionService | None = getattr(request.app.state, "detection_service", None)
+    model_loaded = bool(service and service.is_loaded)
+    if not model_loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="YOLO model is not loaded.",
+        )
+
+    return {
+        "status": "ok",
+        "database": "connected",
+        "model_loaded": True,
+    }
+
+
+@app.get("/uploads/{category}/{filename}", tags=["Images"])
+def serve_upload(category: str, filename: str):
+    file_path = resolve_safe_upload_file(category, filename)
+    return FileResponse(path=file_path)
