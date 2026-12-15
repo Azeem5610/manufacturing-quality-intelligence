@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from sqlalchemy import create_engine, inspect, text
@@ -24,9 +25,14 @@ def normalize_database_url(url: str) -> str:
         if k != "channel_binding"
     ]
 
-    # Neon requires endpoint ID via `options=endpoint=...` when the local libpq lacks SNI support.
+    # On Windows builds where libpq lacks SNI, pass Neon's endpoint ID explicitly.
+    # On Linux (e.g., Render), libpq sends SNI natively and rejects a mismatched option.
     hostname = parsed.hostname or ""
-    if hostname.endswith(".neon.tech") and not any(k == "options" for k, _ in query_params):
+    if (
+        sys.platform == "win32"
+        and hostname.endswith(".neon.tech")
+        and not any(k == "options" for k, _ in query_params)
+    ):
         endpoint_id = hostname.split(".")[0]
         if endpoint_id.endswith("-pooler"):
             endpoint_id = endpoint_id[: -len("-pooler")]
