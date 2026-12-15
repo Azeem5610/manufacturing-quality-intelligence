@@ -1,3 +1,4 @@
+import importlib.util
 from pathlib import Path
 import os
 
@@ -19,7 +20,10 @@ if _raw_model_path:
         _candidate if _candidate.is_absolute() else (BACKEND_DIR / _candidate)
     ).resolve()
 else:
-    MODEL_PATH = (BACKEND_DIR / "models" / "best.pt").resolve()
+    _pt_path = BACKEND_DIR / "models" / "best.pt"
+    _onnx_path = BACKEND_DIR / "models" / "best.onnx"
+    _has_ultralytics = importlib.util.find_spec("ultralytics") is not None
+    MODEL_PATH = (_pt_path if (_has_ultralytics and _pt_path.exists()) else _onnx_path).resolve()
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads"))).resolve()
 ORIGINALS_DIR = UPLOAD_DIR / "originals"
 ANNOTATED_DIR = UPLOAD_DIR / "annotated"

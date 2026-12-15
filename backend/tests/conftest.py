@@ -81,6 +81,7 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     )
 
     monkeypatch.setattr(main_module, "init_db", lambda: init_db(test_engine))
+    monkeypatch.setattr(main_module, "AUTO_SEED_SAMPLE_DATA", False)
     monkeypatch.setattr(main_module, "DetectionService", lambda model_path=None: fake_service)
     main_module.app.dependency_overrides[get_db] = override_get_db
 

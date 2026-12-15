@@ -1,3 +1,6 @@
+import importlib.util
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -9,7 +12,37 @@ if not DATABASE_URL:
         "DATABASE_URL is not configured. Set it in .env or environment variables."
     )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+
+def normalize_database_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://") :]
+
+    parsed = urlparse(url)
+    query_params = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+        if k != "channel_binding"
+    ]
+
+    # Neon requires endpoint ID via `options=endpoint=...` when the local libpq lacks SNI support.
+    hostname = parsed.hostname or ""
+    if hostname.endswith(".neon.tech") and not any(k == "options" for k, _ in query_params):
+        endpoint_id = hostname.split(".")[0]
+        if endpoint_id.endswith("-pooler"):
+            endpoint_id = endpoint_id[: -len("-pooler")]
+        query_params.append(("options", f"endpoint={endpoint_id}"))
+
+    url = urlunparse(parsed._replace(query=urlencode(query_params)))
+
+    if url.startswith("postgresql://"):
+        if importlib.util.find_spec("psycopg") is not None:
+            url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+        elif importlib.util.find_spec("psycopg2") is not None:
+            url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return url
+
+
+engine = create_engine(normalize_database_url(DATABASE_URL), pool_pre_ping=True)
 
 SessionLocal = sessionmaker(
     autocommit=False,
