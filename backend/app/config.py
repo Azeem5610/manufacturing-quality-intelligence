@@ -12,7 +12,14 @@ load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-MODEL_PATH = Path(os.getenv("YOLO_MODEL_PATH", str(BACKEND_DIR / "models" / "best.pt"))).resolve()
+_raw_model_path = os.getenv("YOLO_MODEL_PATH")
+if _raw_model_path:
+    _candidate = Path(_raw_model_path)
+    MODEL_PATH = (
+        _candidate if _candidate.is_absolute() else (BACKEND_DIR / _candidate)
+    ).resolve()
+else:
+    MODEL_PATH = (BACKEND_DIR / "models" / "best.pt").resolve()
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads"))).resolve()
 ORIGINALS_DIR = UPLOAD_DIR / "originals"
 ANNOTATED_DIR = UPLOAD_DIR / "annotated"

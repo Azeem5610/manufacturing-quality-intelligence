@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: mqi-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: YOLO_MODEL_PATH
+        value: models/best.onnx
+      - key: AUTO_SEED_SAMPLE_DATA
+        value: "true"
+      - key: LLM_MODEL
+        value: openai/gpt-4o-mini
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENROUTER_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

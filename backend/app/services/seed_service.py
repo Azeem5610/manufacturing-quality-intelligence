@@ -81,6 +81,8 @@ def seed_sample_inspections(
         record = Inspection(
             image_path=f"originals/{orig_name}",
             annotated_image_path=f"annotated/{ann_name}" if ann_path.exists() else None,
+            image_bytes=orig_path.read_bytes() if orig_path.exists() else None,
+            annotated_image_bytes=ann_path.read_bytes() if ann_path.exists() else None,
             section=section,
             defects=defects,
             suggestion=suggestion,

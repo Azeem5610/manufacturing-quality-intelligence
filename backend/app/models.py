@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, Integer, JSON, String, text
+from sqlalchemy import Boolean, Column, DateTime, Integer, JSON, LargeBinary, String, text
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -10,6 +10,8 @@ class Inspection(Base):
     id = Column(Integer, primary_key=True, index=True)
     image_path = Column(String, nullable=False)
     annotated_image_path = Column(String, nullable=True)
+    image_bytes = Column(LargeBinary, nullable=True)
+    annotated_image_bytes = Column(LargeBinary, nullable=True)
     section = Column(String, nullable=False, index=True)
     defects = Column(JSON, nullable=False, default=list)
     suggestion = Column(String, nullable=False, index=True)

@@ -40,8 +40,11 @@ def init_db(target_engine: Engine = engine) -> None:
         return
 
     existing_columns = {col["name"] for col in inspector.get_columns("inspections")}
+    binary_type = "BYTEA" if target_engine.dialect.name == "postgresql" else "BLOB"
     migrations = {
         "annotated_image_path": "ALTER TABLE inspections ADD COLUMN annotated_image_path VARCHAR",
+        "image_bytes": f"ALTER TABLE inspections ADD COLUMN image_bytes {binary_type}",
+        "annotated_image_bytes": f"ALTER TABLE inspections ADD COLUMN annotated_image_bytes {binary_type}",
         "is_sample": "ALTER TABLE inspections ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT FALSE",
         "reviewed_at": (
             "ALTER TABLE inspections ADD COLUMN reviewed_at TIMESTAMP WITH TIME ZONE"

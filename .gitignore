@@ -25,6 +25,7 @@ ml/runs/
 Ultralytics/
 yolo*.pt
 *.onnx
+!backend/models/best.onnx
 *.zip
 *.tar.gz
 

@@ -29,7 +29,7 @@ def test_init_db_upgrades_legacy_inspections_table():
 
     init_db(engine)
     cols = {col["name"] for col in inspect(engine).get_columns("inspections")}
-    assert {"annotated_image_path", "reviewed_at"}.issubset(cols)
+    assert {"annotated_image_path", "image_bytes", "annotated_image_bytes", "is_sample", "reviewed_at"}.issubset(cols)
 
 
 def test_real_yolo_model_inference(tmp_path: Path):
@@ -52,5 +52,28 @@ def test_real_yolo_model_inference(tmp_path: Path):
         assert set(det.keys()) == {"class_id", "defect", "confidence", "box"}
         assert isinstance(det["class_id"], int)
         assert isinstance(det["defect"], str)
+        assert 0.0 <= det["confidence"] <= 1.0
+        assert len(det["box"]) == 4
+
+
+def test_real_onnx_model_inference(tmp_path: Path):
+    onnx_path = MODEL_PATH.parent / "best.onnx"
+    sample_image = PROJECT_ROOT / "backend" / "sample_images" / "scratches_101.jpg"
+    if not onnx_path.exists() or not sample_image.exists():
+        pytest.skip("ONNX model or sample image not present.")
+
+    service = DetectionService(model_path=onnx_path)
+    service.load()
+    assert service.is_loaded
+
+    annotated_path = tmp_path / "annotated_onnx.jpg"
+    detections = service.detect_defects(sample_image, annotated_output_path=annotated_path)
+
+    assert isinstance(detections, list)
+    assert len(detections) >= 1
+    assert annotated_path.exists()
+    assert annotated_path.stat().st_size > 0
+    for det in detections:
+        assert set(det.keys()) == {"class_id", "defect", "confidence", "box"}
         assert 0.0 <= det["confidence"] <= 1.0
         assert len(det["box"]) == 4

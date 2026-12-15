@@ -216,3 +216,27 @@ def test_unsafe_upload_paths_rejected(isolated_env):
     assert client.get("/uploads/unknown/abc.jpg").status_code == 404
     assert client.get("/uploads/originals/not-a-uuid.jpg").status_code == 400
     assert client.get("/uploads/originals/..%2F..%2F.env").status_code in (400, 404)
+
+
+def test_upload_serves_from_db_bytes_after_ephemeral_disk_wipe(isolated_env):
+    client = isolated_env["client"]
+    res = client.post(
+        "/inspections",
+        data={"section": "Rolling Mill"},
+        files={"file": ("sample.png", make_image_bytes("PNG"), "image/png")},
+    )
+    assert res.status_code == 201
+    body = res.json()
+
+    # Delete local files to simulate Render ephemeral disk reset
+    for p in isolated_env["originals_dir"].glob("*"):
+        p.unlink()
+    for p in isolated_env["annotated_dir"].glob("*"):
+        p.unlink()
+
+    orig_res = client.get(body["image_url"])
+    ann_res = client.get(body["annotated_image_url"])
+    assert orig_res.status_code == 200
+    assert ann_res.status_code == 200
+    assert len(orig_res.content) > 0
+    assert len(ann_res.content) > 0

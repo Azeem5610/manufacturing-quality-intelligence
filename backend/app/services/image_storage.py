@@ -117,8 +117,8 @@ def remove_file_quietly(path: Path) -> None:
         pass
 
 
-def resolve_safe_upload_file(category: str, filename: str) -> Path:
-    """Resolve an image path inside ORIGINALS_DIR or ANNOTATED_DIR without path traversal."""
+def validate_upload_target(category: str, filename: str) -> Path:
+    """Validate category and filename format and return expected safe Path (may not exist on disk yet)."""
     if category == "originals":
         base_dir = ORIGINALS_DIR.resolve()
     elif category == "annotated":
@@ -130,7 +130,15 @@ def resolve_safe_upload_file(category: str, filename: str) -> Path:
         raise HTTPException(status_code=400, detail="Invalid image filename.")
 
     target = (base_dir / filename).resolve()
-    if not target.is_relative_to(base_dir) or not target.is_file():
+    if not target.is_relative_to(base_dir):
         raise HTTPException(status_code=404, detail="Image not found.")
 
+    return target
+
+
+def resolve_safe_upload_file(category: str, filename: str) -> Path:
+    """Resolve an image path inside ORIGINALS_DIR or ANNOTATED_DIR without path traversal."""
+    target = validate_upload_target(category, filename)
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="Image not found.")
     return target

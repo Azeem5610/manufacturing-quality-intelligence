@@ -63,9 +63,14 @@ def create_inspection(
         suggestion = suggest_decision(defects)
 
         saved_annotated_key = annotated_key if annotated_path.exists() else None
+        original_bytes = original_path.read_bytes() if original_path.exists() else None
+        annotated_bytes = annotated_path.read_bytes() if annotated_path.exists() else None
+
         inspection = Inspection(
             image_path=original_key,
             annotated_image_path=saved_annotated_key,
+            image_bytes=original_bytes,
+            annotated_image_bytes=annotated_bytes,
             section=cleaned_section,
             defects=defects,
             suggestion=suggestion,
