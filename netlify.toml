@@ -1,0 +1,16 @@
+# The deployable site is the Next.js frontend in frontend/my-app.
+# The Python backend (backend/) is deployed separately and is not part of this build.
+[build]
+  base = "frontend/my-app"
+  # Install dependencies from the lockfile first so the build works even when
+  # node_modules has not been installed beforehand (e.g. CLI-driven deploys).
+  command = "npm ci && npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 requires Node.js >= 20.9
+  NODE_VERSION = "22"
+
+# Next.js runtime (previously declared in frontend/my-app/netlify.toml)
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
